@@ -1,0 +1,79 @@
+name: Build releases
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  # Windows + macOS + Linux binary (dependencies bundled via PyInstaller)
+  build-binaries:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            output: qrify.exe
+            asset: qrify-windows.exe
+          - os: macos-latest
+            output: qrify
+            asset: qrify-macos
+          - os: ubuntu-latest
+            output: qrify
+            asset: qrify-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Install PyInstaller
+        run: uv pip install pyinstaller
+
+      - name: Build binary
+        run: uv run pyinstaller --onefile --name qrify src/qrify/main.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.output }}
+
+  # macOS .dmg (wraps the macOS binary from the job above)
+  build-dmg:
+    needs: build-binaries
+    runs-on: macos-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: qrify-macos
+          path: dist
+
+      - run: chmod +x dist/qrify
+
+      - name: Create .dmg
+        run: |
+          mkdir -p dmg_root
+          cp dist/qrify dmg_root/
+          hdiutil create -volname qrify -srcfolder dmg_root -ov -format UDZO qrify.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qrify-dmg
+          path: qrify.dmg
+
+  # Combine everything into one GitHub Release
+  # (GitHub automatically attaches the source code zip/tar.gz to every release too)
+  release:
+    needs: [build-binaries, build-dmg]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            qrify-windows.exe/*
+            qrify-macos/*
+            qrify-linux/*
+            qrify-dmg/*
