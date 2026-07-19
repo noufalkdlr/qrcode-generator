@@ -1,6 +1,6 @@
 import os
 import uuid
-
+import typer
 import qrcode
 from qrcode.image.styledpil import StyledPilImage
 from qrcode.image.styles.moduledrawers import CircleModuleDrawer
@@ -75,4 +75,4 @@ class QRCodeGenerator(QRCodeBase):
 
             img.save(self.full_path)
 
-        print(f"QR code saved: {self.full_path} 🎉")
+        typer.secho(f"QR code saved: {self.full_path} 🎉", fg=typer.colors.GREEN)

@@ -8,3 +8,14 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Testing
+.pytest_cache/
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+*.swo

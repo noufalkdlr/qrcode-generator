@@ -27,15 +27,15 @@ def main(
 ) -> None:
 
     if not data:
-        data = questionary.text("Enter data for qrcode:").ask()
+        data = questionary.text("Enter data for QR code:").ask()
 
     if not data or not data.strip():
-        print("QR code data cannot be empty")
+        typer.secho("QR code data cannot be empty", fg=typer.colors.RED)
         sys.exit(1)
 
     if not file_format:
         file_format = questionary.select(
-            "select qrcode format", choices=["png", "svg"]
+            "Select QR code format", choices=["png", "svg"]
         ).ask()
 
     if not file_format:
@@ -43,7 +43,7 @@ def main(
 
     if not style:
         style = questionary.select(
-            "select qrcode style",
+            "Select QR code style",
             choices=[
                 Choice("Square (classic)", value="square"),
                 Choice("Dotted (circular)", value="dots"),
