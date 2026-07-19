@@ -3,8 +3,9 @@ from typing import Optional
 
 import questionary
 import typer
-from generator import QRCodeGenerator
 from questionary import Choice
+
+from .generator import QRCodeGenerator
 
 app = typer.Typer()
 
