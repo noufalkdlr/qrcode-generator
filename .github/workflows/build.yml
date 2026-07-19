@@ -17,10 +17,10 @@ jobs:
             output: qrify.exe
             asset: qrify-windows.exe
           - os: macos-latest
-            output: qrify
+            output: qrify-macos
             asset: qrify-macos
           - os: ubuntu-latest
-            output: qrify
+            output: qrify-linux
             asset: qrify-linux
     runs-on: ${{ matrix.os }}
     steps:
@@ -35,7 +35,7 @@ jobs:
         run: uv pip install pyinstaller
 
       - name: Build binary
-        run: uv run pyinstaller --onefile --name qrify src/qrify/main.py
+        run: uv run pyinstaller --onefile --name ${{ matrix.output }} src/qrify/main.py
 
       - uses: actions/upload-artifact@v4
         with:
@@ -52,12 +52,12 @@ jobs:
           name: qrify-macos
           path: dist
 
-      - run: chmod +x dist/qrify
+      - run: chmod +x dist/qrify-macos
 
       - name: Create .dmg
         run: |
           mkdir -p dmg_root
-          cp dist/qrify dmg_root/
+          cp dist/qrify-macos dmg_root/qrify
           hdiutil create -volname qrify -srcfolder dmg_root -ov -format UDZO qrify.dmg
 
       - uses: actions/upload-artifact@v4
