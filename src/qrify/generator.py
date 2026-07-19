@@ -1,7 +1,8 @@
 import os
 import uuid
-import typer
+
 import qrcode
+import typer
 from qrcode.image.styledpil import StyledPilImage
 from qrcode.image.styles.moduledrawers import CircleModuleDrawer
 from qrcode.image.styles.moduledrawers.svg import SvgPathCircleDrawer
