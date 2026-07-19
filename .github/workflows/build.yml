@@ -35,7 +35,7 @@ jobs:
         run: uv pip install pyinstaller
 
       - name: Build binary
-        run: uv run pyinstaller --onefile --name ${{ matrix.output }} src/qrify/main.py
+        run: uv run pyinstaller --onefile --name ${{ matrix.output }} --paths src src/qrify/main.py
 
       - uses: actions/upload-artifact@v4
         with:

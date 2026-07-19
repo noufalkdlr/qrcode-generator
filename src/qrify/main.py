@@ -5,7 +5,7 @@ import questionary
 import typer
 from questionary import Choice
 
-from .generator import QRCodeGenerator
+from qrify.generator import QRCodeGenerator
 
 app = typer.Typer()
 
